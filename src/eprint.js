@@ -10,6 +10,19 @@ export const PRINTERS = {
   staple: 'slippcpri01\\EPRINTING-STAPPLES',
 };
 
+// UI labels in English and German. pcPage() asks PaperCut for English, but a language
+// saved in the user's PaperCut profile can override that, so German is accepted too.
+const L = {
+  submitJob: /Submit a Job|Druckauftrag aufgeben/i,
+  printOptions: /Print Options and Account Selection|Druckoptionen/i,
+  copies: /Copies|Kopien|Exemplare/i,
+  uploadDocs: /Upload Documents|Dokumente hochladen/i,
+  uploadComplete: /Upload & Complete|Hochladen\s*(&|und)\s*(abschlie|fertig|beend)/i,
+  selectPrinter: /Please select a printer|Bitte (einen )?Drucker (aus)?w/i,
+  submitted: /successfully submitted|erfolgreich (übermittelt|gesendet|eingereicht|hochgeladen|übertragen)/i,
+  cancel: /cancel|abbrechen|stornieren/i,
+};
+
 // Rows of the "Jobs Pending Release" table.
 async function readJobs(page) {
   return page.evaluate(() => Array.from(document.querySelectorAll('tr')).filter(tr => tr.querySelector('td.documentColumnValue')).map(tr => {
@@ -21,7 +34,7 @@ async function readJobs(page) {
       client: cell('clientColumnValue'),
       pages: Number(cell('pagesColumnValue')) || cell('pagesColumnValue'),
       cost: cell('costColumnValue'),
-      state: /Canceling|Cancelled|Annul/i.test(tr.innerText) ? 'cancelling' : 'held',
+      state: /Canceling|Cancelled|Annul|abgebrochen|storniert/i.test(tr.innerText) ? 'cancelling' : 'held',
     };
   }));
 }
@@ -67,29 +80,29 @@ export function submit({ files, printer = 'a4', copies = 1 }) {
   return withBrowser(async (c) => {
     const page = await pcPage(c, 'UserWebPrint');
     try {
-      await page.getByRole('link', { name: /Submit a Job/i }).click();
+      await page.getByRole('link', { name: L.submitJob }).click();
       await page.waitForLoadState('domcontentloaded');
 
       // Step 1: printer
       const target = page.locator('tr', { hasText: printerName }).locator('input[type=radio]').first();
       await target.check();
-      await page.getByRole('button', { name: /Print Options and Account Selection/i }).click();
+      await page.getByRole('button', { name: L.printOptions }).click();
       await page.waitForLoadState('domcontentloaded');
-      if (await page.getByText(/Please select a printer/i).count()) throw new Error('PaperCut did not accept the printer selection');
+      if (await page.getByText(L.selectPrinter).count()) throw new Error('PaperCut did not accept the printer selection');
 
       // Step 2: copies, personal account
-      const copiesBox = page.getByRole('textbox', { name: /Copies/i });
+      const copiesBox = page.getByRole('textbox', { name: L.copies });
       if (await copiesBox.count()) await copiesBox.fill(String(copies));
-      await page.getByRole('button', { name: /Upload Documents/i }).click();
+      await page.getByRole('button', { name: L.uploadDocs }).click();
       await page.waitForLoadState('domcontentloaded');
 
       // Step 3: upload via Dropzone's hidden input
       // PaperCut has a plain #upload-input that Dropzone ignores; Dropzone's own input has no id.
       await page.locator('input[type=file]:not(#upload-input)').first().setInputFiles(files);
       await page.waitForFunction((n) => window.Dropzone?.instances?.[0]?.getQueuedFiles().length === n, files.length, { timeout: 20000 });
-      await page.getByRole('button', { name: /Upload & Complete/i }).click();
-      await page.getByText(/successfully submitted/i).waitFor({ timeout: 120000 });
-      const msg = (await page.getByText(/successfully submitted/i).first().innerText()).trim();
+      await page.getByRole('button', { name: L.uploadComplete }).click();
+      await page.getByText(L.submitted).first().waitFor({ timeout: 120000 });
+      const msg = (await page.getByText(L.submitted).first().innerText()).trim();
 
       // New jobs need a few seconds to be rendered before they show up in the queue.
       let jobs = [];
@@ -123,7 +136,7 @@ export function cancel({ document }) {
         throw new Error(`"${document}" matches ${n} jobs, be more specific: ${names.join(' | ')}`);
       }
       const name = (await rows.locator('td.documentColumnValue').innerText()).trim();
-      await rows.getByRole('link', { name: /cancel/i }).click();
+      await rows.getByRole('link', { name: L.cancel }).click();
       await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2500);
       await page.reload({ waitUntil: 'domcontentloaded' });

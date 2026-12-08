@@ -117,6 +117,9 @@ function pcIsLoginPage(page) {
 // Returns an open page on PaperCut, signed in. Caller closes it.
 export async function pcPage(c, servicePage = 'UserSummary') {
   const page = await c.newPage();
+  // PaperCut picks its UI language from Accept-Language, and Chrome sends the OS language.
+  // Ask for English so the labels match; eprint.js also accepts German labels as a fallback.
+  await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
   await page.goto(`${PC}/app?service=page/${servicePage}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
   if (await pcIsLoginPage(page)) {
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
