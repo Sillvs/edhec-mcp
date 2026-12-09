@@ -14,7 +14,7 @@ import * as od from './order.js';
 import { interactiveLogin, closeBrowser } from './browser.js';
 import { redact, UNTRUSTED_NOTE } from './safety.js';
 
-const server = new McpServer({ name: 'edhec', version: '0.4.0' });
+const server = new McpServer({ name: 'edhec', version: '0.4.1' });
 
 // Every result is redacted (defence in depth) and marked as untrusted data.
 // Results may carry images in `__images` (e.g. menu pages); they are returned as MCP image content.

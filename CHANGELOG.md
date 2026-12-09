@@ -4,8 +4,10 @@ All notable changes to edhec-mcp. Dates are in Europe/Paris time.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-09
+
 ### Fixed
-- ePrinting upload failed with a 30 s timeout on "Submit a Job" when Chrome runs in another language: PaperCut follows the browser's Accept-Language, so the page was German and the English labels never matched. PaperCut pages now request English, and the submit and cancel steps also accept the German labels in case a language is saved in the PaperCut profile.
+- ePrinting upload failed with a 30 s timeout on "Submit a Job" when Chrome runs in another language: PaperCut follows the browser's Accept-Language, so the page was German and the English labels never matched. PaperCut pages now request English, and the submit and cancel steps also accept the German labels, because a PaperCut session that started in German stays German until it expires. Thanks to Paul Frère for finding and fixing this.
 
 ## [0.4.0] - 2026-11-03
 
