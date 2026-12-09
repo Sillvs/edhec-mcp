@@ -10,13 +10,14 @@ export const PRINTERS = {
   staple: 'slippcpri01\\EPRINTING-STAPPLES',
 };
 
-// UI labels in English and German. pcPage() asks PaperCut for English, but a language
-// saved in the user's PaperCut profile can override that, so German is accepted too.
-const L = {
+// UI labels in English and German. pcPage() asks PaperCut for English, but PaperCut fixes the
+// language when a session starts, so a session opened in German stays German until it expires.
+// German labels checked against PaperCut MF 26.0.5 (eprinting.edhec.edu) on 2026-12-09.
+export const L = {
   submitJob: /Submit a Job|Druckauftrag aufgeben/i,
-  printOptions: /Print Options and Account Selection|Druckoptionen/i,
+  printOptions: /Print Options and Account Selection|Druckeinstellungen und Kontenauswahl/i,
   copies: /Copies|Kopien|Exemplare/i,
-  uploadDocs: /Upload Documents|Dokumente hochladen/i,
+  uploadDocs: /Upload Documents?|Dokumente? hochladen/i,
   uploadComplete: /Upload & Complete|Hochladen\s*(&|und)\s*(abschlie|fertig|beend)/i,
   selectPrinter: /Please select a printer|Bitte (einen )?Drucker (aus)?w/i,
   submitted: /successfully submitted|erfolgreich (übermittelt|gesendet|eingereicht|hochgeladen|übertragen)/i,
